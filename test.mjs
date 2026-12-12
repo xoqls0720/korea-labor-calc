@@ -91,3 +91,9 @@ eq([CH.a.short, CH.a.totalCost, CH.a.perHour], [true, 652700, 10700], 'compareHo
 eq([CH.b.gross, CH.b.juhyuM, CH.b.bossIns, CH.b.severanceM, CH.b.totalCost, CH.b.perHour], [1112800, 181900, 113990, 92733, 1319523, 15167], 'compareHours: 주 20시간');
 eq([CH.perHourDiff, CH.a.people, CH.b.people], [4467, 6, 4], 'compareHours: 차이·필요 인원');
 if (fail) process.exitCode = 1;
+eq([T.incomeTax(14000000), T.incomeTax(30000000), T.incomeTax(50000000), T.incomeTax(88000000)], [840000, 3240000, 6240000, 15360000], 'incomeTax: 구간 경계');
+let R3 = T.refund33({ income: 20000000, baseRate: 64.1, overRate: 49.7, prevIncome: 0 });
+eq([R3.expense, R3.taxBase, R3.tax, R3.due, R3.withheld, R3.refund, R3.eligible], [12820000, 5680000, 340800, 297880, 660000, 362120, true], 'refund33: 2천만 원');
+R3 = T.refund33({ income: 50000000, baseRate: 64.1, overRate: 49.7, prevIncome: 40000000 });
+eq([R3.expense, R3.due, R3.refund, R3.eligible], [30610000, 1488850, 161150, false], 'refund33: 초과율·대상 아님');
+if (fail) process.exitCode = 1;

@@ -42,3 +42,25 @@ export function docTotals(items, mode = 'excl') {
   const supply = rows.reduce((a, r) => a + r.supply, 0), vat = rows.reduce((a, r) => a + r.vat, 0);
   return { rows, supply, vat, total: supply + vat };
 }
+
+// 3.3% 원천징수(인적용역 사업소득) 환급 어림 — 단순경비율로 추계 신고하는 경우.
+// 근거(확인일 2026-12-12): 소득세법 제129조 제1항 제3호(원천징수 3%) + 지방소득세 0.3%, 제55조(세율, 2023년 귀속 이후), 제50조(기본공제 1명 150만 원),
+// 제51조의3(연금보험료 공제), 제59조의4 제9항(표준세액공제 7만 원), 시행령 제143조(단순경비율 대상: 인적용역 직전연도 수입 3,600만 원 미만, 신규 사업자는 해당 연도 7,500만 원 미만).
+// 인적용역(업종코드 94)은 수입 4,000만 원까지 기본율, 넘는 금액은 초과율. 경비율 값은 해마다 국세청 고시로 정해지므로 입력받는다.
+export const INCOME_TAX = [[14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000], [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000], [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]];
+export function incomeTax(base) { const b = Math.max(0, Math.floor(Number(base) || 0)); const [, r, d] = INCOME_TAX.find((x) => b <= x[0]); return Math.max(0, Math.floor(b * r - d)); }
+export function refund33(o) {
+  const income = Math.max(0, Math.round(Number(o.income) || 0));
+  const baseRate = Math.min(100, Math.max(0, Number(o.baseRate) || 0)), overRate = Math.min(100, Math.max(0, o.overRate === undefined || o.overRate === '' ? baseRate : Number(o.overRate) || 0));
+  const LIMIT = 40000000;
+  const expense = Math.round(Math.min(income, LIMIT) * baseRate / 100) + Math.round(Math.max(0, income - LIMIT) * overRate / 100);
+  const earned = income - expense;
+  const people = 1 + Math.max(0, Math.floor(Number(o.dependents) || 0));
+  const deduction = people * 1500000 + Math.max(0, Math.round(Number(o.pension) || 0));
+  const taxBase = Math.max(0, earned - deduction);
+  const tax = incomeTax(taxBase), credit = Math.min(tax, 70000), finalTax = tax - credit, local = Math.floor(finalTax / 10);
+  const wTax = Math.floor(income * 0.03), wLocal = Math.floor(wTax / 10), withheld = wTax + wLocal;
+  const due = finalTax + local;
+  const eligible = o.isNew ? income < 75000000 : (Number(o.prevIncome) || 0) < 36000000;
+  return { income, expense, earned, deduction, taxBase, tax, credit, finalTax, local, due, withheld, refund: withheld - due, eligible };
+}
