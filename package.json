@@ -1,0 +1,8 @@
+{
+  "name": "korea-labor-calc",
+  "version": "0.1.0",
+  "description": "Korean labor and tax calculators (2026-2027): weekly holiday pay, social insurance, severance, unemployment benefit, VAT, KakaoTalk export parser. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node test.mjs" }
+}
