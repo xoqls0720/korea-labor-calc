@@ -85,3 +85,9 @@ eq(X.cite({ authors: ['David Card', 'Alan B. Krueger'], year: 1994, title: 'Mini
 eq(X.cite({ type: 'book', authors: ['유시민'], year: 2015, title: '글쓰기 특강', publisher: '생각의길' }), '유시민. (2015). 글쓰기 특강. 생각의길.', '참고문헌 단행본');
 eq([X.inText(['홍길동'], 2024), X.inText(['홍길동', '김철수', '이영희'], 2024), X.inText(['David Card', 'Alan Krueger'], 1994)], ['(홍길동, 2024)', '(홍길동 외, 2024)', '(Card & Krueger, 1994)'], '본문 인용');
 if (fail) process.exitCode = 1;
+// 주 근무시간 두 안 비교
+let CH = L.compareHours({ year: 2027, wage: 10700, hoursA: 14, hoursB: 20, days: 4, months: 12, sanjae: 0, cover: 80 });
+eq([CH.a.short, CH.a.totalCost, CH.a.perHour], [true, 652700, 10700], 'compareHours: 주 14시간');
+eq([CH.b.gross, CH.b.juhyuM, CH.b.bossIns, CH.b.severanceM, CH.b.totalCost, CH.b.perHour], [1112800, 181900, 113990, 92733, 1319523, 15167], 'compareHours: 주 20시간');
+eq([CH.perHourDiff, CH.a.people, CH.b.people], [4467, 6, 4], 'compareHours: 차이·필요 인원');
+if (fail) process.exitCode = 1;

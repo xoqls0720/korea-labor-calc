@@ -215,3 +215,23 @@ export function claimEstimate({ start, end, wage, weekHours, weekDays = 5, five 
   r.total = r.minGap + r.juhyu + r.severance + r.notice + r.leave;
   return r;
 }
+
+// 주 근무시간 두 안 비교(사장님용). 주 15시간이 갈리는 지점: 주휴수당(근로기준법 제18조 제3항·제55조), 연차(제60조),
+// 퇴직금(퇴직급여법 제4조 제1항 단서), 국민연금·건강보험(월 60시간), 고용보험(월 60시간 미만 제외, 3개월 이상 계속 근로 시 적용).
+// 초단시간 권리 확대(퇴직금·주휴)와 고용보험 소득 기준 전환(월 80만 원 안)은 확정 전이라 계산에 넣지 않는다(확인일 2026-12-12).
+// o = { year, wage, hoursA, hoursB, days(주 근무일), months(근무 예정 개월), sanjae(%), cover(가게가 채워야 할 주당 시간) }
+export function compareHours(o) {
+  const days = Math.min(7, Math.max(1, Number(o.days) || 1));
+  const one = (h) => {
+    const hh = Math.max(0, Number(h) || 0);
+    const c = laborCost({ year: o.year, wage: o.wage, dailyHours: hh / days, days, five: false, deduct: 'ins', sanjae: o.sanjae, months: o.months });
+    const workH = Math.round(hh * WEEKS_PER_MONTH);
+    const perHour = workH ? Math.round(c.totalCost / workH) : 0;
+    const cover = Math.max(0, Number(o.cover) || 0);
+    const people = hh && cover ? Math.ceil(cover / hh) : 0;
+    return { hours: hh, short: c.shortTime, workH, base: c.base, juhyuM: c.juhyuM, gross: c.gross, bossIns: c.bossIns, severanceM: c.severanceM,
+      totalCost: c.totalCost, net: c.net, perHour, people, coverCost: Math.round(perHour * cover * WEEKS_PER_MONTH) };
+  };
+  const a = one(o.hoursA), b = one(o.hoursB);
+  return { a, b, perHourDiff: b.perHour - a.perHour, coverDiff: b.coverCost - a.coverCost };
+}
