@@ -72,12 +72,6 @@ eq(CL.severance, Math.floor(10320 * 24 * (365 / 7 / 12)), '못 받은 돈: 퇴�
 CL = L.claimEstimate({ start: '2026-01-01', end: '2026-06-30', wage: 9000, weekHours: 10, weekDays: 2 });
 eq([CL.juhyu, CL.severance, CL.minGap], [0, 0, 26 * 10 * 1320], '주 10시간: 주휴·퇴직금 없음, 최저임금 차액만');
 if (fail) process.exitCode = 1;
-const KBm = await import('./src/kb.js');
-eq(KBm.search('알바 1년 했는데 퇴직금 받을 수 있나요')[0].e.q, '알바도 퇴직금을 받을 수 있나요?', '검색: 퇴직금');
-eq(KBm.search('사장이 내일부터 나오지 마 라고 함')[0].e.q, '갑자기 해고당했습니다. 무엇을 받을 수 있나요?', '검색: 해고');
-eq(KBm.search('간이과세자 기준', 'tax')[0].e.c, 'tax', '검색: 분야 제한');
-eq(KBm.search('ㅁㄴㅇㄹ').length, 0, '검색: 없는 말');
-eq(KBm.KB.every((e) => e.q && e.a && e.law && KBm.CATS[e.c] && e.k.length), true, '지식 항목 형식');
 const X = await import('./src/text-tools.js');
 let ST = X.textStats('가나다 라마.\n\n둘째 문단이다. 끝!');
 eq([ST.chars, ST.noSpace, ST.words, ST.sentences, ST.paragraphs, ST.manuscript], [18, 15, 5, 3, 2, 1], "글자 수 세기");

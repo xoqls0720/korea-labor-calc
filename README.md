@@ -12,7 +12,6 @@
 | `src/tax-calc.js` | `fromSupply`·`fromTotal` 부가세 분리, `general`·`simple` 일반·간이과세 납부세액, `docTotals` 견적서·거래명세서 합계 |
 | `src/kakao-parse.js` | `parseChat` 카카오톡 대화 내보내기(.txt/.csv, PC·안드로이드·아이폰) 읽기, `summarize`, `filter` |
 | `src/text-tools.js` | `textStats` 글자 수·원고지 매수, `checkText` 자주 틀리는 맞춤법·번역투·긴 문장, `royalty` 인세, `spine` 책등 두께, `cite`·`inText` APA 참고문헌 |
-| `src/kb.js` | 노무·세무·생활법률 문답 38개(근거 조문 포함)와 `search` |
 
 ## 예
 
