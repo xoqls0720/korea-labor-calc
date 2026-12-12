@@ -12,7 +12,7 @@ export const RATES = {
 };
 export const WEEKS_PER_MONTH = 365 / 7 / 12; // 4.345주
 
-const r10 = (n) => Math.floor(n / 10) * 10; // 보험료 10원 미만 절사
+const r10 = (n) => Math.floor((n + 1e-6) / 10) * 10; // 보험료 10원 미만 절사(300만 × 0.9% = 26,999.99… 같은 부동소수 오차 보정)
 
 // 주휴수당: 1주 소정근로 15시간 이상, 개근 시 (주 소정근로시간 ÷ 40 × 8)시간분, 40시간 이상은 8시간분
 export function juhyu(wage, weekHours) {
