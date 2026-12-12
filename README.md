@@ -8,8 +8,8 @@
 
 | 파일 | 함수 |
 | --- | --- |
-| `src/labor-calc.js` | `juhyu` 주휴수당, `laborCost` 알바 인건비, `insuranceFull` 4대보험(국민연금 상·하한 포함), `overtime` 연장·야간·휴일, `minWageCheck` 최저임금 위반 확인, `severance` 퇴직금, `annualLeave` 연차, `noticePay` 해고예고수당, `unemployment` 실업급여, `claimEstimate` 못 받은 임금 어림, `compareHours` 주 근무시간 두 안 비교(주 15시간 기준) |
-| `src/tax-calc.js` | `fromSupply`·`fromTotal` 부가세 분리, `general`·`simple` 일반·간이과세 납부세액, `docTotals` 견적서·거래명세서 합계, `incomeTax` 종합소득세 세율표, `refund33` 3.3% 원천징수 환급 어림(단순경비율은 입력값) |
+| `src/labor-calc.js` | `juhyu` 주휴수당, `laborCost` 알바 인건비, `insuranceFull` 4대보험(국민연금 상·하한 포함), `overtime` 연장·야간·휴일, `minWageCheck` 최저임금 위반 확인, `severance` 퇴직금, `annualLeave` 연차, `noticePay` 해고예고수당, `unemployment` 실업급여, `claimEstimate` 못 받은 임금 어림, `compareHours` 주 근무시간 두 안 비교(주 15시간 기준), `payAudit` 일한 시간으로 법정 최소 임금과 받은 돈 비교 |
+| `src/tax-calc.js` | `fromSupply`·`fromTotal` 부가세 분리, `general`·`simple` 일반·간이과세 납부세액, `docTotals` 견적서·거래명세서 합계, `incomeTax` 종합소득세 세율표, `refund33` 3.3% 원천징수 환급 어림, `RATES_94` 2025년 귀속 인적용역 단순경비율(국세청 고시) |
 | `src/kakao-parse.js` | `parseChat` 카카오톡 대화 내보내기(.txt/.csv, PC·안드로이드·아이폰) 읽기, `summarize`, `filter` |
 | `src/text-tools.js` | `textStats` 글자 수·원고지 매수, `checkText` 자주 틀리는 맞춤법·번역투·긴 문장, `royalty` 인세, `spine` 책등 두께, `cite`·`inText` APA 참고문헌 |
 

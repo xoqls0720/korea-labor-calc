@@ -235,3 +235,31 @@ export function compareHours(o) {
   const a = one(o.hoursA), b = one(o.hoursB);
   return { a, b, perHourDiff: b.perHour - a.perHour, coverDiff: b.coverCost - a.coverCost };
 }
+
+// 월급을 덜 받았는지 확인: 일한 시간으로 법이 정한 최소 금액을 계산해 실제 받은 세전 금액과 비교한다.
+// 근거(원문 확인 2026-12-12): 최저임금법 제6조(최저임금 미만 약정은 무효), 제5조 제2항(1년 이상 계약·수습 3개월 이내 감액, 단순노무 제외),
+//  근로기준법 제50조(1주 40시간·1일 8시간), 제55조(주휴일), 제18조 제3항(주 15시간 미만은 주휴 없음), 제56조(연장·야간 50%, 휴일 8시간 이내 50%·초과 100% 가산),
+//  제11조(5인 미만은 제56조 가산 적용 제외), 제49조(임금채권 시효 3년).
+// o = { year, days(주 근무일), dailyHours(하루 실근로, 휴게 제외), nightWeek(주당 22~06시 근로시간), holMonth(월 휴일근로 8시간 이내분), holOverMonth(월 휴일근로 8시간 초과분),
+//       wage(약속한 시급, 없으면 0), paid(한 달에 실제 받은 세전 금액), five(상시 5인 이상), probation, months(이렇게 받은 개월 수) }
+export function payAudit(o) {
+  const n = (x) => Math.max(0, Number(x) || 0), r1 = (x) => Math.round(x * 10) / 10;
+  const year = MIN_WAGE[o.year] ? Number(o.year) : 2027;
+  const minW = Math.floor(MIN_WAGE[year] * (o.probation ? 0.9 : 1));
+  const wage = n(o.wage), rate = Math.max(wage, minW), underMin = wage > 0 && wage < minW;
+  const days = Math.min(7, n(o.days)), dh = Math.min(24, n(o.dailyHours)), weekH = days * dh;
+  const otW = Math.max(days * Math.max(0, dh - 8), weekH - 40, 0), regW = weekH - otW;
+  const k = o.five ? 1 : 0, j = juhyu(rate, regW);
+  const otM = r1(otW * WEEKS_PER_MONTH), nightM = r1(n(o.nightWeek) * WEEKS_PER_MONTH), holM = n(o.holMonth), holOverM = n(o.holOverMonth);
+  const items = [
+    { key: 'base', name: '기본 근로', h: j.monthHours - Math.round(j.juhyuH * WEEKS_PER_MONTH), pay: j.monthPay - j.monthJuhyu },
+    { key: 'juhyu', name: '주휴수당', h: Math.round(j.juhyuH * WEEKS_PER_MONTH), pay: j.monthJuhyu },
+    { key: 'over', name: k ? '연장근로(1.5배)' : '연장근로(가산 없음)', h: otM, pay: Math.round(otM * rate * (1 + 0.5 * k)) },
+    { key: 'night', name: '야간 가산(0.5배)', h: nightM, pay: Math.round(nightM * rate * 0.5 * k) },
+    { key: 'hol', name: k ? '휴일근로(1.5배·8시간 초과 2배)' : '휴일근로(가산 없음)', h: holM + holOverM, pay: Math.round(holM * rate * (1 + 0.5 * k)) + Math.round(holOverM * rate * (1 + k)) },
+  ];
+  const due = items.reduce((a, x) => a + x.pay, 0), paid = n(o.paid);
+  const short = Math.max(0, due - paid), months = Math.min(36, n(o.months));
+  const paidHours = j.monthHours + otM + holM + holOverM;
+  return { year, minW, rate, underMin, weekH, regW, otW, juhyu: j.eligible, items, due, paid, short, over: Math.max(0, paid - due), months, totalShort: short * months, perHour: paidHours ? Math.floor(paid / paidHours) : 0 };
+}

@@ -97,3 +97,10 @@ eq([R3.expense, R3.taxBase, R3.tax, R3.due, R3.withheld, R3.refund, R3.eligible]
 R3 = T.refund33({ income: 50000000, baseRate: 64.1, overRate: 49.7, prevIncome: 40000000 });
 eq([R3.expense, R3.due, R3.refund, R3.eligible], [30610000, 1488850, 161150, false], 'refund33: 초과율·대상 아님');
 if (fail) process.exitCode = 1;
+eq(T.refund33({ income: 45000000, code: '940908' }).earned, 11750000, 'refund33: 국세청 고시 계산례');
+eq([T.RATES_94.length, T.refund33({ income: 80000000, code: '940909', prevIncome: 0 }).eligible], [39, false], 'refund33: 경비율 표·7,500만 기준');
+let PA = L.payAudit({ year: 2026, days: 5, dailyHours: 8, paid: 2000000, five: true, months: 12 });
+eq([PA.due, PA.short, PA.totalShort], [2156880, 156880, 1882560], 'payAudit: 주 40시간');
+PA = L.payAudit({ year: 2027, days: 6, dailyHours: 9, paid: 2500000, five: true, months: 40 });
+eq([PA.otW, PA.due, PA.short, PA.months], [14, 3212140, 712140, 36], 'payAudit: 연장 1.5배·3년 한도');
+if (fail) process.exitCode = 1;

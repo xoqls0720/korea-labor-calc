@@ -44,14 +44,20 @@ export function docTotals(items, mode = 'excl') {
 }
 
 // 3.3% 원천징수(인적용역 사업소득) 환급 어림 — 단순경비율로 추계 신고하는 경우.
-// 근거(확인일 2026-12-12): 소득세법 제129조 제1항 제3호(원천징수 3%) + 지방소득세 0.3%, 제55조(세율, 2023년 귀속 이후), 제50조(기본공제 1명 150만 원),
-// 제51조의3(연금보험료 공제), 제59조의4 제9항(표준세액공제 7만 원), 시행령 제143조(단순경비율 대상: 인적용역 직전연도 수입 3,600만 원 미만, 신규 사업자는 해당 연도 7,500만 원 미만).
-// 인적용역(업종코드 94)은 수입 4,000만 원까지 기본율, 넘는 금액은 초과율. 경비율 값은 해마다 국세청 고시로 정해지므로 입력받는다.
+// 근거(원문 확인 2026-12-12, 법제처 국가법령정보센터·국세청):
+//  소득세법 제129조 제1항 제3호(원천징수대상 사업소득 100분의 3) + 지방소득세 10%, 제50조(기본공제 1명당 연 150만 원), 제51조의3(연금보험료공제),
+//  제55조 세율(국세청 「과세표준과 산출세액」 표: 1,400만 이하 6% … 10억 초과 45%), 제59조의4 제9항 제2호 나목(표준세액공제 연 7만 원),
+//  시행령 제143조 제4항(단순경비율 적용대상자: 해당 과세기간 수입이 제208조 제5항 제2호 금액(인적용역 7,500만 원)에 미달하고, 신규 사업자이거나 직전 과세기간 수입이 3,600만 원(인적용역) 미달),
+//  국세청 고시 「2025년 귀속 기준경비율·단순경비율」(2026. 3. 30.) 제4조: 인적용역(94****)은 수입 4천만 원까지 기본율, 초과분은 초과율.
+// 경비율 표: 국세청 공지 첨부 「2025년 귀속 기준(단순)경비율.xlsx」의 94 인적용역 39개 업종 [코드, 이름, 단순 기본율, 단순 초과율]. 해마다 고시로 바뀐다.
+export const RATE_YEAR = 2025;
+export const RATES_94 = [['940909', '기타 자영업(달리 분류되지 않은 인적용역)', 64.1, 49.7], ['940903', '학원강사·강사·과외교습자', 61.7, 46.4], ['940918', '퀵서비스 배달원', 79.4, 71.2], ['940919', '기타 물품 운반원', 74.2, 63.9], ['940913', '대리운전 기사', 73.7, 63.2], ['940926', '소프트웨어 프리랜서', 64.4, 50.2], ['940306', '1인 미디어 콘텐츠 창작자', 64.1, 49.7], ['940100', '작가(번역 포함)', 58.7, 42.2], ['940200', '화가 및 관련 예술가', 68, 55.2], ['940301', '작곡가', 49.7, 29.6], ['940302', '배우·탤런트 등', 29, 10.6], ['940303', '모델', 40.9, 17.3], ['940304', '가수', 13.5, 4.2], ['940305', '성악가 등', 61.6, 46.2], ['940500', '연예 보조 서비스', 70.9, 59.3], ['940600', '자문·감독·지도료·고문료·교정료', 58.4, 41.8], ['940901', '바둑기사', 62.6, 47.6], ['940902', '꽃꽂이 교사', 81.8, 74.5], ['940904', '직업 운동가', 54.5, 36.3], ['940905', '유흥 접객원 및 댄서', 61.7, 46.4], ['940906', '보험설계사', 77.6, 68.6], ['940907', '음료품 배달원', 80, 72], ['940908', '방문판매원(서적·학습지·화장품·정수기·자동차 등)', 75, 65], ['940910', '다단계 판매원의 후원수당', 67.8, 54.9], ['940911', '기타 모집수당·채권회수수당', 67.7, 54.8], ['940912', '개인 간병인', 80.2, 72.3], ['940914', '골프장 캐디', 74.3, 64], ['940915', '목욕관리사', 78.2, 69.5], ['940916', '행사 도우미', 69.8, 57.7], ['940917', '심부름 용역원', 71.5, 60.1], ['940920', '학습지 방문강사', 75, 65], ['940921', '교육교구 방문강사', 75.6, 65.8], ['940922', '대여제품 방문점검원', 75, 65], ['940923', '대출모집인', 67.5, 54.5], ['940924', '신용카드 회원 모집인', 71.3, 59.8], ['940925', '방과후 강사', 69.3, 57], ['940927', '관광통역안내사', 64.1, 49.7], ['940928', '어린이 통학버스 기사', 72.4, 61.4], ['940929', '중고자동차 판매원', 75, 65]];
 export const INCOME_TAX = [[14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000], [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000], [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]];
 export function incomeTax(base) { const b = Math.max(0, Math.floor(Number(base) || 0)); const [, r, d] = INCOME_TAX.find((x) => b <= x[0]); return Math.max(0, Math.floor(b * r - d)); }
 export function refund33(o) {
   const income = Math.max(0, Math.round(Number(o.income) || 0));
-  const baseRate = Math.min(100, Math.max(0, Number(o.baseRate) || 0)), overRate = Math.min(100, Math.max(0, o.overRate === undefined || o.overRate === '' ? baseRate : Number(o.overRate) || 0));
+  const row = RATES_94.find((x) => x[0] === String(o.code || ''));
+  const baseRate = Math.min(100, Math.max(0, row ? row[2] : Number(o.baseRate) || 0)), overRate = Math.min(100, Math.max(0, row ? row[3] : o.overRate === undefined || o.overRate === '' ? baseRate : Number(o.overRate) || 0));
   const LIMIT = 40000000;
   const expense = Math.round(Math.min(income, LIMIT) * baseRate / 100) + Math.round(Math.max(0, income - LIMIT) * overRate / 100);
   const earned = income - expense;
@@ -61,6 +67,6 @@ export function refund33(o) {
   const tax = incomeTax(taxBase), credit = Math.min(tax, 70000), finalTax = tax - credit, local = Math.floor(finalTax / 10);
   const wTax = Math.floor(income * 0.03), wLocal = Math.floor(wTax / 10), withheld = wTax + wLocal;
   const due = finalTax + local;
-  const eligible = o.isNew ? income < 75000000 : (Number(o.prevIncome) || 0) < 36000000;
-  return { income, expense, earned, deduction, taxBase, tax, credit, finalTax, local, due, withheld, refund: withheld - due, eligible };
+  const eligible = income < 75000000 && (!!o.isNew || (Number(o.prevIncome) || 0) < 36000000);
+  return { baseRate, overRate, income, expense, earned, deduction, taxBase, tax, credit, finalTax, local, due, withheld, refund: withheld - due, eligible };
 }
