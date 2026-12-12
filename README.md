@@ -11,6 +11,8 @@
 | `src/labor-calc.js` | `juhyu` 주휴수당, `laborCost` 알바 인건비, `insuranceFull` 4대보험(국민연금 상·하한 포함), `overtime` 연장·야간·휴일, `minWageCheck` 최저임금 위반 확인, `severance` 퇴직금, `annualLeave` 연차, `noticePay` 해고예고수당, `unemployment` 실업급여, `claimEstimate` 못 받은 임금 어림 |
 | `src/tax-calc.js` | `fromSupply`·`fromTotal` 부가세 분리, `general`·`simple` 일반·간이과세 납부세액, `docTotals` 견적서·거래명세서 합계 |
 | `src/kakao-parse.js` | `parseChat` 카카오톡 대화 내보내기(.txt/.csv, PC·안드로이드·아이폰) 읽기, `summarize`, `filter` |
+| `src/text-tools.js` | `textStats` 글자 수·원고지 매수, `checkText` 자주 틀리는 맞춤법·번역투·긴 문장, `royalty` 인세, `spine` 책등 두께, `cite`·`inText` APA 참고문헌 |
+| `src/kb.js` | 노무·세무·생활법률 문답 38개(근거 조문 포함)와 `search` |
 
 ## 예
 
